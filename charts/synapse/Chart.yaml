@@ -3,10 +3,17 @@ name: synapse
 description: A Helm chart for Synapse reverse proxy with security features
 type: application
 
+# 0.11.0: appVersion 0.8.9, so the default image is the current agent instead
+# of 0.8.3. Breaking for hand-written upstreams since 0.8.4: on a terminating
+# route, health_check.interval / consecutive_failures / consecutive_successes
+# now fail the load (set the interval globally under
+# proxy.upstream.healthcheck). Nothing this chart renders sets them, and the
+# CLI flags renamed in 0.8.9 (--arxignis-* -> --platform-*) are not passed.
+
 # Bumped: Chart.lock was out of sync with Chart.yaml, so a clean
 # `helm dependency build` refused it. Lock regenerated.
-version: 0.10.2
-appVersion: "0.8.3"
+version: 0.11.0
+appVersion: "0.8.9"
 
 dependencies:
   - name: dragonfly
