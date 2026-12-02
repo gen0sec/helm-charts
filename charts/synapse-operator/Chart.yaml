@@ -3,6 +3,13 @@ name: synapse-operator
 description: Helm chart for the Synapse Kubernetes operator
 # Release synapse-operator v1.0.0
 type: application
+# 2.4.0: appVersion 0.2.1, so the default image is the operator released
+# 2026-11-11 instead of 0.1.11. Every flag this chart passes exists in both.
+# 0.2.x adds the SynapseProxy / SynapseAgent controllers, off unless
+# --proxy-controller / --agent-controller is passed (this chart passes
+# neither), and writes only the v2 upstreams format, which the agent's 0.8.x
+# reads.
+#
 # 2.3.0: ingress.* renders the ingress-mode companion Deployment
 # (<fullname>-ingress) the synapse-stack carries as operator.ingress.*. Off by
 # default, so nothing renders differently until ingress.enabled is set.
@@ -39,8 +46,8 @@ type: application
 #
 # Still from 1.5.1: --resolve-backend-endpoints defaults ON, which requires a
 # synapse build with the atomic reload-publication fix; see values.yaml.
-version: 2.3.0
-appVersion: "0.1.11"
+version: 2.4.0
+appVersion: "0.2.1"
 home: https://gen0sec.com
 icon: https://raw.githubusercontent.com/gen0sec/helm-charts/main/images/logo.png
 sources:

@@ -498,7 +498,7 @@ fi
 # ServiceAccount. Off by default.
 echo "==> ingress-mode Deployment"
 ing_dep='select(.kind == "Deployment" and .metadata.name == "synapse-operator-ingress")'
-ing_set=(--set fullnameOverride=synapse-operator --set image.tag=0.1.11
+ing_set=(--set fullnameOverride=synapse-operator --set image.tag=0.2.1
   --set ingress.enabled=true --set ingress.upstreamsOutConfigMap=ns/up)
 
 # 9a. off by default: one Deployment and nothing of the ingress-mode companion
@@ -650,7 +650,7 @@ YAML
 cat >"$work/flat-ing.yaml" <<'YAML'
 fullnameOverride: synapse-operator
 image:
-  tag: "0.1.11"
+  tag: "0.2.1"
 instanceLabelInSelector: false
 nodeSelector: {disk: ssd}
 tolerations:
