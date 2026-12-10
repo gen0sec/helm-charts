@@ -3,12 +3,14 @@ name: synapse-stack
 description: Umbrella chart that installs the Synapse dataplane together with the Synapse operator
 # Release synapse-stack v0.1.5
 type: application
+# 0.14.0: the synapse 0.12.0 subchart, whose default image is the 0.8.10
+# agent. The operator image stays 0.2.1: its end-to-end suite passes on 0.8.10.
 # 0.13.0: the operator image 0.2.1 (operator.image.tag) and the synapse 0.11.0
 # subchart, whose default image is the 0.8.9 agent. See those charts' notes.
 # Bumped: pin the operator image in examples/config-sync-values.yaml to the
 # 0.1.11 the chart itself pins, instead of :latest.
-version: 0.13.0
-appVersion: "0.8.9"
+version: 0.14.0
+appVersion: "0.8.10"
 home: https://gen0sec.com
 icon: https://raw.githubusercontent.com/gen0sec/helm-charts/main/images/logo.png
 sources:
@@ -27,12 +29,12 @@ dependencies:
   #   proxy  → synapse-proxy (TLS passthrough / L7 / Tier-2 terminate)
   #   agent  → synapse-agent (XDP transparent observe; edge only)
   - name: synapse
-    version: 0.11.0
+    version: 0.12.0
     repository: "file://../synapse"
     alias: proxy
     condition: proxy.enabled
   - name: synapse
-    version: 0.11.0
+    version: 0.12.0
     repository: "file://../synapse"
     alias: agent
     condition: agent.enabled
