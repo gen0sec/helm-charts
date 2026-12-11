@@ -3,6 +3,18 @@ name: synapse-operator
 description: Helm chart for the Synapse Kubernetes operator
 # Release synapse-operator v1.0.0
 type: application
+# 3.0.0, BREAKING: appVersion 0.3.0. Operator 0.3.0 refuses an HSTS setting
+# from an HTTPRoute outside the namespace that owns the host (opt back in with
+# --gateway-hsts-delegation through extraArgs). Its rules for the identity
+# producer grow: it reads Roles, RoleBindings, ClusterRoles and
+# ClusterRoleBindings (and ServiceAccounts) to flag privileged ServiceAccounts,
+# so they are rendered while identityProducer.enabled is set. Nothing else
+# renders differently by default. This chart installs no CRDs: the SynapseAgent
+# and SynapseProxy CRDs changed in 0.3.0, so apply config/crd/bases from the
+# operator v0.3.0 release BEFORE upgrading if you run --agent-controller or
+# --proxy-controller (extraArgs). The chart grants neither controller's RBAC;
+# take it from the operator's config/agent-controller and config/proxy-controller.
+#
 # 2.4.0: appVersion 0.2.1, so the default image is the operator released
 # 2026-11-11 instead of 0.1.11. Every flag this chart passes exists in both.
 # 0.2.x adds the SynapseProxy / SynapseAgent controllers, off unless
@@ -46,8 +58,8 @@ type: application
 #
 # Still from 1.5.1: --resolve-backend-endpoints defaults ON, which requires a
 # synapse build with the atomic reload-publication fix; see values.yaml.
-version: 2.4.0
-appVersion: "0.2.1"
+version: 3.0.0
+appVersion: "0.3.0"
 home: https://gen0sec.com
 icon: https://raw.githubusercontent.com/gen0sec/helm-charts/main/images/logo.png
 sources:

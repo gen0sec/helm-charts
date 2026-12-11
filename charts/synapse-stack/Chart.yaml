@@ -3,13 +3,20 @@ name: synapse-stack
 description: Umbrella chart that installs the Synapse dataplane together with the Synapse operator
 # Release synapse-stack v0.1.5
 type: application
+# 0.15.0: the operator image 0.3.0 (operator.image.tag). The identity producer's
+# ClusterRole gains read access to Roles, RoleBindings, ClusterRoles,
+# ClusterRoleBindings and ServiceAccounts, as 0.3.0 needs. Operator 0.3.0 refuses
+# an HSTS setting from an HTTPRoute outside the host owner's namespace. The chart
+# installs no CRDs: apply the SynapseAgent and SynapseProxy CRDs from the
+# operator v0.3.0 release before upgrading if you run --agent-controller or
+# --proxy-controller (operator.extraArgs).
 # 0.14.0: the synapse 0.12.0 subchart, whose default image is the 0.8.10
 # agent. The operator image stays 0.2.1: its end-to-end suite passes on 0.8.10.
 # 0.13.0: the operator image 0.2.1 (operator.image.tag) and the synapse 0.11.0
 # subchart, whose default image is the 0.8.9 agent. See those charts' notes.
 # Bumped: pin the operator image in examples/config-sync-values.yaml to the
 # 0.1.11 the chart itself pins, instead of :latest.
-version: 0.14.0
+version: 0.15.0
 appVersion: "0.8.10"
 home: https://gen0sec.com
 icon: https://raw.githubusercontent.com/gen0sec/helm-charts/main/images/logo.png

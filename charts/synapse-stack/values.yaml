@@ -67,7 +67,7 @@ operator:
     # --resolve-backend-endpoints were added, and this chart passes
     # --resolve-backend-endpoints by default. An older image exits 2
     # on the unknown flag and the operator CrashLoopBackOffs.
-    tag: "0.2.1"
+    tag: "0.3.0"
     pullPolicy: IfNotPresent
   # Pull secrets for the operator's own images. Separate from the subcharts'
   # imagePullSecrets: the operator is deployed by THIS chart's templates, not by
