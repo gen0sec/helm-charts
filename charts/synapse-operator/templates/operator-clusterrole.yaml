@@ -78,6 +78,17 @@ rules:
     resources: ["pods"]
     verbs: ["get", "list", "watch"]
   {{- end }}
+  {{- if .Values.identityProducer.enabled }}
+  # IdentityProducer derives a ServiceAccount's privileged flag from its
+  # bindings and roles (read-only; no access to Secrets). Without these the
+  # producer still uploads, but keeps the last published flag.
+  - apiGroups: [""]
+    resources: ["serviceaccounts"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["rolebindings", "clusterrolebindings", "roles", "clusterroles"]
+    verbs: ["get", "list", "watch"]
+  {{- end }}
   {{- if .Values.edgeProducer.enabled }}
   # EdgeProducer compiles NetworkPolicy into the declared-edge allow-list, and
   # reads Namespaces to resolve namespaceSelector peers.
