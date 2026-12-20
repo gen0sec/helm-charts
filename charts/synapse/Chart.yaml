@@ -3,6 +3,11 @@ name: synapse
 description: A Helm chart for Synapse reverse proxy with security features
 type: application
 
+# 0.13.0: appVersion 0.8.11, so the default image is the 0.8.11 agent. Set
+# spec.proxyProtocol.trustedSources on every SynapseProxy (operator 0.4.0)
+# before moving a proxy to 0.8.11. Nothing this chart renders is refused by
+# 0.8.11: rendered configs pass its --check-config.
+
 # 0.12.0: appVersion 0.8.10, so the default image is the 0.8.10 agent.
 # Nothing this chart renders is refused by 0.8.10: rendered configs pass its
 # --check-config.
@@ -16,8 +21,8 @@ type: application
 
 # Bumped: Chart.lock was out of sync with Chart.yaml, so a clean
 # `helm dependency build` refused it. Lock regenerated.
-version: 0.12.0
-appVersion: "0.8.10"
+version: 0.13.0
+appVersion: "0.8.11"
 
 dependencies:
   - name: dragonfly

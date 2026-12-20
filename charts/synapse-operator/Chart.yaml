@@ -3,6 +3,14 @@ name: synapse-operator
 description: Helm chart for the Synapse Kubernetes operator
 # Release synapse-operator v1.0.0
 type: application
+# 3.1.0: appVersion 0.4.0. The SynapseAgent and SynapseProxy CRDs only gain
+# fields, and the ClusterRole this chart renders already grants every verb the
+# operator needs. This chart installs no CRDs: apply config/crd/bases from the
+# operator v0.4.0 release BEFORE upgrading if you run --agent-controller or
+# --proxy-controller (extraArgs). Set spec.proxyProtocol.trustedSources on each
+# SynapseProxy before moving a proxy to Synapse 0.8.11. The proxy controller's
+# own RBAC (config/proxy-controller) changed in 0.4.0: take it from the operator.
+#
 # 3.0.0, BREAKING: appVersion 0.3.0. Operator 0.3.0 refuses an HSTS setting
 # from an HTTPRoute outside the namespace that owns the host (opt back in with
 # --gateway-hsts-delegation through extraArgs). Its rules for the identity
@@ -58,8 +66,8 @@ type: application
 #
 # Still from 1.5.1: --resolve-backend-endpoints defaults ON, which requires a
 # synapse build with the atomic reload-publication fix; see values.yaml.
-version: 3.0.0
-appVersion: "0.3.0"
+version: 3.1.0
+appVersion: "0.4.0"
 home: https://gen0sec.com
 icon: https://raw.githubusercontent.com/gen0sec/helm-charts/main/images/logo.png
 sources:
