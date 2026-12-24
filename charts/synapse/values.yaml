@@ -296,14 +296,6 @@ synapse:
         provider: "hcaptcha"          # hcaptcha, recaptcha, turnstile, prosopo
         token_ttl: 7200
         cache_ttl: 300
-      acme:
-        enabled: false
-        port: 9180
-        email: null
-        storage_type: null            # "file" or "redis"
-        storage_path: "/var/lib/synapse/acme"
-        development: false
-        redis_url: null
       # Content scanning is RULE-DRIVEN: enabling the scanner selects no
       # traffic on its own. A request-phase WAF rule with the
       # `content_scanning` action is the selector. That action is terminal
@@ -430,8 +422,7 @@ tolerations: []
 affinity: {}
 
 # Optional bundled Redis-compatible store (Dragonfly), for the synapse features
-# that need one: ACME certificate storage (`proxy.acme.storage_type: redis`),
-# the WAF captcha token store, and cross-node WAF penalty sync
+# that need one: the WAF captcha token store and cross-node WAF penalty sync
 # (`proxy.penalty_sync.enabled`). OFF by default.
 #
 # Turning this on auto-wires the proxy at it: the chart injects
@@ -457,9 +448,10 @@ dragonfly:
   # fullnameOverride: synapse-proxy-dragonfly
 
 # Bundled cert-manager, for issuing the proxy's TLS certificates with
-# Certificate/Issuer resources instead of synapse's built-in ACME client
-# (`synapse.config.proxy.acme`). Pick one: both answer the same question, and
-# running them together means two things renewing the same hostname.
+# Certificate/Issuer resources. Synapse 0.9.0 removed its built-in ACME client:
+# certificates come only from `proxy.certificates`, and cert-manager (or
+# certbot) provides them. Images before 0.9.0 still have the client, and the
+# chart refuses to run both it and cert-manager.
 #
 # OFF by default, and it must stay off on the agent — the agent has no TLS
 # listener, and cert-manager is a CLUSTER-scoped operator. Enabling it on both
