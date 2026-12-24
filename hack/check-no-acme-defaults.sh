@@ -6,7 +6,9 @@
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-out=$(helm template release-name "$root/charts/synapse"; cat "$root/charts/synapse/templates/NOTES.txt")
+rendered=$(helm template release-name "$root/charts/synapse")
+notes=$(cat "$root/charts/synapse/templates/NOTES.txt")
+out=$(printf '%s\n%s\n' "$rendered" "$notes")
 
 if hits=$(printf '%s\n' "$out" | grep -n -i -E '(^|[^a-z_])acme:|AX_ACME|AX_TLS_MODE'); then
   echo "synapse chart still carries ACME settings:" >&2
