@@ -53,8 +53,6 @@
    You can override any configuration using environment variables with the AX_ prefix.
    For example:
    - AX_SERVER_UPSTREAM=http://your-backend:8080
-   - AX_TLS_MODE=acme
-   - AX_ACME_DOMAINS=your-domain.com
    - AX_LOGGING_LEVEL=debug
 
 5. Check deployment status:
