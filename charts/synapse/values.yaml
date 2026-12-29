@@ -344,6 +344,19 @@ synapse:
 # Deployment spec in plaintext - do NOT put credentials here, use `secrets`.
 # SYNAPSE_LOG_FORMAT=json is the chart default so every workload (proxy + agent)
 # emits structured JSON console logs; override per-workload (e.g. proxy.env) to change.
+#
+# AGENT_TAGS and AGENT_EXCLUDE_TAGS choose which tagged platform rules this
+# workload loads (rule segmentation; needs Synapse 0.8.10 or later). Both take
+# comma-separated selectors. A selector is a tag (lowercase letters, digits,
+# `_`, `-`) or a prefix ending in `*` (`web-*`). An invalid selector matches
+# nothing and only logs a warning.
+#   - Untagged rules always load.
+#   - A tagged rule is skipped when any of its tags matches AGENT_EXCLUDE_TAGS.
+#     Exclusion wins when both variables match.
+#   - Otherwise it loads when AGENT_TAGS is unset, or when any of its tags
+#     matches AGENT_TAGS. With neither set, every rule loads.
+# An empty value counts as unset. A set variable overrides `tags` /
+# `exclude_tags` in config.yaml.
 env:
   SYNAPSE_LOG_FORMAT: json
 

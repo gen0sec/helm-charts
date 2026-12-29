@@ -3,6 +3,9 @@ name: synapse
 description: A Helm chart for Synapse reverse proxy with security features
 type: application
 
+# 0.13.2: documents AGENT_TAGS and AGENT_EXCLUDE_TAGS next to `env` in
+# values.yaml. No template change.
+
 # 0.13.1: drops the default proxy.acme block and the AX_ACME hint in NOTES.txt.
 # Synapse 0.9.0 removed its ACME client; certificates come from
 # proxy.certificates (cert-manager or certbot). appVersion is unchanged.
@@ -25,7 +28,7 @@ type: application
 
 # Bumped: Chart.lock was out of sync with Chart.yaml, so a clean
 # `helm dependency build` refused it. Lock regenerated.
-version: 0.13.1
+version: 0.13.2
 appVersion: "0.8.11"
 
 dependencies:

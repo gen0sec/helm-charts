@@ -1,0 +1,27 @@
+# Example overlay: node firewall segmentation with one agent ruleset for the
+# workers and another for the control-plane nodes.
+#
+#   helm template synapse-stack . -f examples/segmented-agents-values.yaml
+#
+# Each agent loads the untagged platform rules plus the rules tagged with its
+# AGENT_TAGS. See `env` in the synapse chart's values.yaml.
+#
+# `agent` stays off the control-plane nodes only because they carry the
+# NoSchedule taint. If yours do not, give `agent` a node affinity that excludes
+# them. An agent that filters the node's own interfaces also needs
+# `hostNetwork: true`.
+
+agent:
+  enabled: true
+  kind: DaemonSet
+  env:
+    AGENT_TAGS: worker
+
+agentControlPlane:
+  enabled: true
+  env:
+    AGENT_TAGS: controller
+
+operator:
+  # Include the control-plane agent, so a config change rolls it too.
+  labelSelector: "app.kubernetes.io/name in (synapse-proxy,synapse-agent,synapse-agent-cp)"

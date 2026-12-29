@@ -29,17 +29,18 @@ Helm charts for deploying the **Synapse** dataplane and its **Kubernetes operato
 
 | Chart | Version | App | Purpose |
 |---|---|---|---|
-| [`synapse-stack`](charts/synapse-stack) | 0.16.1 | 0.8.11 | **Umbrella** — two `synapse` workloads from one release, aliased `proxy` and `agent`, plus the operator (`operator.enabled`, on by default) |
-| [`synapse`](charts/synapse) | 0.13.1 | 0.8.11 | Synapse reverse proxy / dataplane. Optional `dragonfly` (`dragonfly.enabled`) and `cert-manager` (`cert-manager.enabled`) subcharts; optional ClamAV scanning (`clamavIntegration.enabled`) |
+| [`synapse-stack`](charts/synapse-stack) | 0.17.0 | 0.8.11 | **Umbrella** — two `synapse` workloads from one release, aliased `proxy` and `agent` (plus an opt-in `agentControlPlane`), plus the operator (`operator.enabled`, on by default) |
+| [`synapse`](charts/synapse) | 0.13.2 | 0.8.11 | Synapse reverse proxy / dataplane. Optional `dragonfly` (`dragonfly.enabled`) and `cert-manager` (`cert-manager.enabled`) subcharts; optional ClamAV scanning (`clamavIntegration.enabled`) |
 | [`synapse-operator`](charts/synapse-operator) | 3.1.0 | 0.4.0 | The Synapse Kubernetes operator (config-hash controller; optional ingress mode) |
 
-`synapse-stack` deploys the **dataplane twice** from the same subchart, each alias getting its
-own values tree and identity:
+`synapse-stack` deploys the **dataplane twice** (three times with the opt-in control-plane agent) from the same
+subchart, each alias getting its own values tree and identity:
 
 | Alias | Workload | Role | Condition |
 |---|---|---|---|
 | `proxy` | `synapse-proxy` | TLS passthrough / L7 / Tier-2 terminate | `proxy.enabled` |
 | `agent` | `synapse-agent` | XDP transparent observe (edge only) | `agent.enabled` |
+| `agentControlPlane` | `synapse-agent-cp` | The agent on control-plane nodes, with its own env and scheduling | `agentControlPlane.enabled` (default `false`) |
 
 The stack also renders the operator from its own templates (`operator.enabled`, default `true`; set `operator.ingress.enabled` for the ingress-mode Deployment). Set `operator.enabled=false` to install it separately with the `synapse-operator` chart.
 

@@ -1,28 +1,30 @@
 {{- /*
 Renders nothing; exists to turn a silent duplicate-object render into an error.
 
-`synapse` is a dependency twice over here, aliased as `proxy` and `agent`. Each
-alias gets its own values tree but they share `.Release.Name` - and the bundled
-Dragonfly derives its object names from exactly that. Enable it on both aliases
-without distinguishing them and Helm emits ServiceAccount/Service/Deployment
-`<release>-dragonfly` twice in one manifest. The apply does not fail; the second
-copy silently wins, and which one that is depends on render order. The chart's
-own defaults set a per-alias `dragonfly.fullnameOverride`, so this only fires if
-someone clears them.
+`synapse` is a dependency three times over here, aliased as `proxy`, `agent` and
+`agentControlPlane`. Each alias gets its own values tree but they share
+`.Release.Name` - and the bundled Dragonfly derives its object names from exactly
+that. Enable it on two aliases without distinguishing them and Helm emits
+ServiceAccount/Service/Deployment `<release>-dragonfly` twice in one manifest.
+The apply does not fail; the second copy silently wins, and which one that is
+depends on render order. The chart's own defaults set a per-alias
+`dragonfly.fullnameOverride`, so this only fires if someone clears them.
 */ -}}
-{{- $proxyOn := and (dig "enabled" false (.Values.proxy | default dict)) (dig "dragonfly" "enabled" false (.Values.proxy | default dict)) }}
-{{- $agentOn := and (dig "enabled" false (.Values.agent | default dict)) (dig "dragonfly" "enabled" false (.Values.agent | default dict)) }}
-{{- if and $proxyOn $agentOn }}
-{{- $scope := dict "Release" .Release "Chart" (dict "Name" "dragonfly") }}
-{{- $proxyName := include "dragonfly.fullname" (merge (dict "Values" .Values.proxy.dragonfly) $scope) }}
-{{- $agentName := include "dragonfly.fullname" (merge (dict "Values" .Values.agent.dragonfly) $scope) }}
-{{- if eq $proxyName $agentName }}
-{{- fail (printf "proxy and agent would both render Dragonfly as %q, overwriting each other. Give them distinct `dragonfly.fullnameOverride` values, or turn Dragonfly off for the agent - it is an XDP DaemonSet with no Redis-backed feature, so it has nothing to use one for." $proxyName) }}
+{{- $dragonflyNames := dict }}
+{{- range $alias := list "proxy" "agent" "agentControlPlane" }}
+{{- $values := index $.Values $alias | default dict }}
+{{- if and (dig "enabled" false $values) (dig "dragonfly" "enabled" false $values) }}
+{{- $scope := dict "Release" $.Release "Chart" (dict "Name" "dragonfly") }}
+{{- $name := include "dragonfly.fullname" (merge (dict "Values" $values.dragonfly) $scope) }}
+{{- if hasKey $dragonflyNames $name }}
+{{- fail (printf "%s and %s would both render Dragonfly as %q, overwriting each other. Give them distinct `dragonfly.fullnameOverride` values, or turn Dragonfly off for %s - it is an XDP DaemonSet with no Redis-backed feature, so it has nothing to use one for." (get $dragonflyNames $name) $alias $name $alias) }}
+{{- end }}
+{{- $_ := set $dragonflyNames $name $alias }}
 {{- end }}
 {{- end }}
 
 {{- /*
-cert-manager on both aliases. Unlike Dragonfly above, this needs no name
+cert-manager on two aliases. Unlike Dragonfly above, this needs no name
 comparison: distinct names are not the fix here, they are what hides the
 problem. cert-manager is cluster-scoped, so two copies install cleanly and then
 contend out of sight - the same fixed leader-election leases in kube-system
@@ -35,4 +37,42 @@ Only the proxy terminates TLS, so a second copy has nothing to issue for.
 {{- $agentCM := and (dig "enabled" false (.Values.agent | default dict)) (dig "cert-manager" "enabled" false (.Values.agent | default dict)) }}
 {{- if and $proxyCM $agentCM }}
 {{- fail "cert-manager is enabled on both the proxy and the agent. It is a cluster-scoped operator, so the second copy does not fail - it installs and then contends invisibly: both take the same leader-election leases in kube-system (one controller silently idles), both register webhooks over the cert-manager API group, and both reconcile the same cluster-wide CRDs. Set `agent.cert-manager.enabled: false` - the agent is an XDP DaemonSet with no TLS listener, so it has nothing to issue certificates for." }}
+{{- end }}
+{{- if and (dig "enabled" false (.Values.agentControlPlane | default dict)) (dig "cert-manager" "enabled" false (.Values.agentControlPlane | default dict)) }}
+{{- fail "cert-manager is enabled on agentControlPlane. It is a cluster-scoped operator that only the proxy may run: a second copy installs and then contends invisibly. Set `agentControlPlane.cert-manager.enabled: false` - the agent is an XDP DaemonSet with no TLS listener, so it has nothing to issue certificates for." }}
+{{- end }}
+
+{{- /*
+Both agents under one name: every object the synapse subchart renders is named
+from `synapse.fullname`, so the second DaemonSet, ConfigMap and ServiceAccount
+would silently overwrite the first. `Chart.Name` of an aliased subchart is the
+alias, which the scope below reproduces.
+*/ -}}
+{{- if and (dig "enabled" false (.Values.agent | default dict)) (dig "enabled" false (.Values.agentControlPlane | default dict)) }}
+{{- $agentName := include "synapse.fullname" (dict "Values" .Values.agent "Release" .Release "Chart" (dict "Name" "agent")) }}
+{{- $cpName := include "synapse.fullname" (dict "Values" .Values.agentControlPlane "Release" .Release "Chart" (dict "Name" "agentControlPlane")) }}
+{{- if eq $agentName $cpName }}
+{{- fail (printf "agent and agentControlPlane would both render their objects as %q, overwriting each other. Give them distinct `fullnameOverride` values." $agentName) }}
+{{- end }}
+{{- end }}
+
+{{- /*
+The operator filters workloads by `operator.labelSelector`, so a control-plane
+agent it does not name is never config-hash rolled, and nothing says so. Only
+`app.kubernetes.io/name` requirements of the `in` and `=` forms are judged; any
+other selector passes.
+*/ -}}
+{{- if and (dig "enabled" false (.Values.operator | default dict)) (dig "enabled" false (.Values.agentControlPlane | default dict)) }}
+{{- $cpLabel := include "synapse.name" (dict "Values" .Values.agentControlPlane "Chart" (dict "Name" "agentControlPlane")) }}
+{{- $requirement := `(^|,)\s*app\.kubernetes\.io/name(\s+in\s*\([^)]*\)|\s*==?\s*[A-Za-z0-9._-]*)` }}
+{{- range regexFindAll $requirement (dig "labelSelector" "" .Values.operator) -1 }}
+{{- $list := regexReplaceAll `^,?\s*app\.kubernetes\.io/name\s*(in\s*\(|==?)` . "" | trimSuffix ")" }}
+{{- $names := list }}
+{{- range splitList "," $list }}
+{{- $names = append $names (trim .) }}
+{{- end }}
+{{- if not (has $cpLabel $names) }}
+{{- fail (printf "agentControlPlane is enabled but `operator.labelSelector` does not select app.kubernetes.io/name %q, so the operator would never config-hash roll it. Add %s to the `app.kubernetes.io/name in (...)` list in `operator.labelSelector`." $cpLabel $cpLabel) }}
+{{- end }}
+{{- end }}
 {{- end }}

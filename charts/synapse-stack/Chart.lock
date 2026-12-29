@@ -1,9 +1,12 @@
 dependencies:
 - name: synapse
   repository: file://../synapse
-  version: 0.13.1
+  version: 0.13.2
 - name: synapse
   repository: file://../synapse
-  version: 0.13.1
-digest: sha256:b83c29346f56d5ea7026542ce898ebc66899f2102f5aa27ca96b003444ee00a4
-generated: "2026-12-24T08:12:35.492149887+01:00"
+  version: 0.13.2
+- name: synapse
+  repository: file://../synapse
+  version: 0.13.2
+digest: sha256:65315f3657bc5e75eb5d152913868819e794b59ab13575313b11292ebb8d025f
+generated: "2026-12-29T12:26:14.583043183+01:00"

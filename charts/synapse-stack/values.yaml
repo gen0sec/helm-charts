@@ -7,15 +7,15 @@ global:
     synapse: synapse-os
     operator: synapse-os
 
-# Two aliased instances of the `synapse` subchart (see Chart.yaml).
+# Three aliased instances of the `synapse` subchart (see Chart.yaml).
 # `nameOverride` sets app.kubernetes.io/name (the per-workload
 # disambiguator, since app.kubernetes.io/instance == release name is
 # shared); `fullnameOverride` forces the bare resource/pod name so pods
 # are `synapse-proxy-*` / `synapse-agent-*` (NOT `<release>-synapse-*`).
 # clamav/dragonfly are unused here (content_scanning + redis off in the
-# rendered config) and gated off so aliasing doesn't double them. Both aliases
-# also carry a distinct `dragonfly.fullnameOverride`: that name is derived from
-# the release name, which the two aliases share, so enabling Dragonfly on both
+# rendered config) and gated off so aliasing doesn't double them. Every alias
+# also carries a distinct `dragonfly.fullnameOverride`: that name is derived from
+# the release name, which the aliases share, so enabling Dragonfly on two of them
 # without it renders one ServiceAccount/Service/Deployment twice.
 proxy:
   enabled: true
@@ -55,6 +55,36 @@ agent:
   # listener. A second cert-manager does not collide on names, it contends
   # silently — same leader-election leases in kube-system, duplicate webhooks,
   # same cluster-wide CRDs. Kept explicit so aliasing cannot turn it on.
+  cert-manager:
+    enabled: false
+
+# A second agent DaemonSet for the control-plane nodes, with its own scheduling
+# and env, for example a different AGENT_TAGS (rule segmentation, see `env` in
+# the synapse chart's values.yaml). Keep `agent` off the control-plane nodes, or
+# both attach to them.
+# When enabling it, add synapse-agent-cp to `operator.labelSelector`, or the
+# operator never config-hash rolls this workload.
+agentControlPlane:
+  enabled: false
+  # The agent is one pod per node; the synapse chart defaults to a Deployment.
+  kind: DaemonSet
+  nameOverride: synapse-agent-cp
+  fullnameOverride: synapse-agent-cp
+  configMapExtraLabels:
+    synapse.gen0sec.com/resolve-netvars: "true"
+  nodeSelector:
+    node-role.kubernetes.io/control-plane: ""
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
+  # Same safety defaults as `agent`, for the same reasons.
+  clamavIntegration:
+    enabled: false
+  dragonfly:
+    enabled: false
+    fullnameOverride: synapse-agent-cp-dragonfly
+  # Never enable this: see `agent.cert-manager` above.
   cert-manager:
     enabled: false
 
