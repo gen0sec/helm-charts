@@ -55,3 +55,24 @@ alias, which the scope below reproduces.
 {{- fail (printf "agent and agentControlPlane would both render their objects as %q, overwriting each other. Give them distinct `fullnameOverride` values." $agentName) }}
 {{- end }}
 {{- end }}
+
+{{- /*
+The operator filters workloads by `operator.labelSelector`, so a control-plane
+agent it does not name is never config-hash rolled, and nothing says so. Only
+`app.kubernetes.io/name` requirements of the `in` and `=` forms are judged; any
+other selector passes.
+*/ -}}
+{{- if and (dig "enabled" false (.Values.operator | default dict)) (dig "enabled" false (.Values.agentControlPlane | default dict)) }}
+{{- $cpLabel := include "synapse.name" (dict "Values" .Values.agentControlPlane "Chart" (dict "Name" "agentControlPlane")) }}
+{{- $requirement := `(^|,)\s*app\.kubernetes\.io/name(\s+in\s*\([^)]*\)|\s*==?\s*[A-Za-z0-9._-]*)` }}
+{{- range regexFindAll $requirement (dig "labelSelector" "" .Values.operator) -1 }}
+{{- $list := regexReplaceAll `^,?\s*app\.kubernetes\.io/name\s*(in\s*\(|==?)` . "" | trimSuffix ")" }}
+{{- $names := list }}
+{{- range splitList "," $list }}
+{{- $names = append $names (trim .) }}
+{{- end }}
+{{- if not (has $cpLabel $names) }}
+{{- fail (printf "agentControlPlane is enabled but `operator.labelSelector` does not select app.kubernetes.io/name %q, so the operator would never config-hash roll it. Add %s to the `app.kubernetes.io/name in (...)` list in `operator.labelSelector`." $cpLabel $cpLabel) }}
+{{- end }}
+{{- end }}
+{{- end }}
