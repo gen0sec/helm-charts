@@ -3,6 +3,9 @@ name: synapse-stack
 description: Umbrella chart that installs the Synapse dataplane together with the Synapse operator
 # Release synapse-stack v0.1.5
 type: application
+# 0.17.0: an opt-in third alias, agentControlPlane (agentControlPlane.enabled,
+# off by default): a second agent DaemonSet for control-plane nodes, with its own
+# scheduling and env. The synapse 0.13.2 subchart. Defaults render as before.
 # 0.16.1: the synapse 0.13.1 subchart, which drops the default proxy.acme block.
 # 0.16.0: the operator image 0.4.0 (operator.image.tag) and the synapse 0.13.0
 # subchart, whose default image is the 0.8.11 agent. The 0.4.0 CRDs only add
@@ -23,7 +26,7 @@ type: application
 # subchart, whose default image is the 0.8.9 agent. See those charts' notes.
 # Bumped: pin the operator image in examples/config-sync-values.yaml to the
 # 0.1.11 the chart itself pins, instead of :latest.
-version: 0.16.1
+version: 0.17.0
 appVersion: "0.8.11"
 home: https://gen0sec.com
 icon: https://raw.githubusercontent.com/gen0sec/helm-charts/main/images/logo.png
@@ -38,10 +41,12 @@ keywords:
   - proxy
   - firewall
 dependencies:
-  # One umbrella release → TWO workloads from the same `synapse` subchart,
-  # aliased so each gets its own values tree + identity:
-  #   proxy  → synapse-proxy (TLS passthrough / L7 / Tier-2 terminate)
-  #   agent  → synapse-agent (XDP transparent observe; edge only)
+  # One umbrella release → up to THREE workloads from the same `synapse`
+  # subchart, aliased so each gets its own values tree + identity:
+  #   proxy             → synapse-proxy (TLS passthrough / L7 / Tier-2 terminate)
+  #   agent             → synapse-agent (XDP transparent observe; edge only)
+  #   agentControlPlane → synapse-agent-cp (the agent on control-plane nodes;
+  #                       off by default)
   - name: synapse
     version: 0.13.2
     repository: "file://../synapse"
@@ -52,6 +57,11 @@ dependencies:
     repository: "file://../synapse"
     alias: agent
     condition: agent.enabled
+  - name: synapse
+    version: 0.13.2
+    repository: "file://../synapse"
+    alias: agentControlPlane
+    condition: agentControlPlane.enabled
 maintainers:
   - name: Gen0Sec
     email: support@gen0sec.com
