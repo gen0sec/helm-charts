@@ -43,12 +43,12 @@ dependencies:
   #   proxy  → synapse-proxy (TLS passthrough / L7 / Tier-2 terminate)
   #   agent  → synapse-agent (XDP transparent observe; edge only)
   - name: synapse
-    version: 0.13.1
+    version: 0.13.2
     repository: "file://../synapse"
     alias: proxy
     condition: proxy.enabled
   - name: synapse
-    version: 0.13.1
+    version: 0.13.2
     repository: "file://../synapse"
     alias: agent
     condition: agent.enabled
