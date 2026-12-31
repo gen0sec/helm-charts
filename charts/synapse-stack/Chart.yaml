@@ -3,6 +3,10 @@ name: synapse-stack
 description: Umbrella chart that installs the Synapse dataplane together with the Synapse operator
 # Release synapse-stack v0.1.5
 type: application
+# 0.17.1: the operator image 0.4.1 (operator.image.tag). Its SynapseAgent CRD
+# gains spec.telemetry.otlp and spec.ids.egress: apply config/crd/bases from the
+# operator v0.4.1 release BEFORE upgrading if you run --agent-controller
+# (operator.extraArgs). No template change.
 # 0.17.0: an opt-in third alias, agentControlPlane (agentControlPlane.enabled,
 # off by default): a second agent DaemonSet for control-plane nodes, with its own
 # scheduling and env. The synapse 0.13.2 subchart. Defaults render as before.
@@ -26,7 +30,7 @@ type: application
 # subchart, whose default image is the 0.8.9 agent. See those charts' notes.
 # Bumped: pin the operator image in examples/config-sync-values.yaml to the
 # 0.1.11 the chart itself pins, instead of :latest.
-version: 0.17.0
+version: 0.17.1
 appVersion: "0.8.11"
 home: https://gen0sec.com
 icon: https://raw.githubusercontent.com/gen0sec/helm-charts/main/images/logo.png

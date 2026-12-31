@@ -3,6 +3,13 @@ name: synapse-operator
 description: Helm chart for the Synapse Kubernetes operator
 # Release synapse-operator v1.0.0
 type: application
+# 3.1.1: appVersion 0.4.1. The SynapseAgent CRD gains spec.telemetry.otlp
+# (OTLP headers from Secrets) and spec.ids.egress. This chart installs no CRDs:
+# apply config/crd/bases from the operator v0.4.1 release BEFORE upgrading if
+# you run --agent-controller (extraArgs). Operator 0.4.1 exits at startup when
+# an enabled producer lacks its RBAC; this chart grants it with identityProducer
+# / edgeProducer enabled. No template change.
+#
 # 3.1.0: appVersion 0.4.0. The SynapseAgent and SynapseProxy CRDs only gain
 # fields, and the ClusterRole this chart renders already grants every verb the
 # operator needs. This chart installs no CRDs: apply config/crd/bases from the
@@ -66,8 +73,8 @@ type: application
 #
 # Still from 1.5.1: --resolve-backend-endpoints defaults ON, which requires a
 # synapse build with the atomic reload-publication fix; see values.yaml.
-version: 3.1.0
-appVersion: "0.4.0"
+version: 3.1.1
+appVersion: "0.4.1"
 home: https://gen0sec.com
 icon: https://raw.githubusercontent.com/gen0sec/helm-charts/main/images/logo.png
 sources:
