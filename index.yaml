@@ -289,6 +289,28 @@ entries:
     version: 0.1.1
   synapse-operator:
   - apiVersion: v2
+    appVersion: 0.4.1
+    created: "2026-12-31T08:56:02.503397371Z"
+    description: Helm chart for the Synapse Kubernetes operator
+    digest: 744afe615a9faf63465ad6f98172f7bd9e44fe5f99e19565b93b64d3bb7616a2
+    home: https://gen0sec.com
+    icon: https://raw.githubusercontent.com/gen0sec/helm-charts/main/images/logo.png
+    keywords:
+    - synapse
+    - operator
+    - kubernetes
+    - security
+    maintainers:
+    - email: support@gen0sec.com
+      name: Gen0Sec
+    name: synapse-operator
+    sources:
+    - https://github.com/gen0sec/synapse-operator
+    type: application
+    urls:
+    - https://github.com/gen0sec/helm-charts/releases/download/synapse-operator-3.1.1/synapse-operator-3.1.1.tgz
+    version: 3.1.1
+  - apiVersion: v2
     appVersion: 0.4.0
     created: "2026-12-20T13:34:13.419926512Z"
     description: Helm chart for the Synapse Kubernetes operator
@@ -531,6 +553,48 @@ entries:
     - https://github.com/gen0sec/helm-charts/releases/download/synapse-operator-1.0.7/synapse-operator-1.0.7.tgz
     version: 1.0.7
   synapse-stack:
+  - apiVersion: v2
+    appVersion: 0.8.11
+    created: "2026-12-31T08:56:02.767317345Z"
+    dependencies:
+    - alias: proxy
+      condition: proxy.enabled
+      name: synapse
+      repository: file://../synapse
+      version: 0.13.2
+    - alias: agent
+      condition: agent.enabled
+      name: synapse
+      repository: file://../synapse
+      version: 0.13.2
+    - alias: agentControlPlane
+      condition: agentControlPlane.enabled
+      name: synapse
+      repository: file://../synapse
+      version: 0.13.2
+    description: Umbrella chart that installs the Synapse dataplane together with
+      the Synapse operator
+    digest: 9c2e3c34eb7d738c55ecaf6baadc2a0a2845915dd6106b4d01a7d79e71e2d2aa
+    home: https://gen0sec.com
+    icon: https://raw.githubusercontent.com/gen0sec/helm-charts/main/images/logo.png
+    keywords:
+    - synapse
+    - operator
+    - kubernetes
+    - security
+    - proxy
+    - firewall
+    maintainers:
+    - email: support@gen0sec.com
+      name: Gen0Sec
+    name: synapse-stack
+    sources:
+    - https://github.com/gen0sec/synapse
+    - https://github.com/gen0sec/synapse-operator
+    type: application
+    urls:
+    - https://github.com/gen0sec/helm-charts/releases/download/synapse-stack-0.17.1/synapse-stack-0.17.1.tgz
+    version: 0.17.1
   - apiVersion: v2
     appVersion: 0.8.11
     created: "2026-12-29T11:35:13.655484593Z"
@@ -1264,4 +1328,4 @@ entries:
     urls:
     - https://github.com/gen0sec/helm-charts/releases/download/synapse-stack-0.1.1/synapse-stack-0.1.1.tgz
     version: 0.1.1
-generated: "2026-12-29T11:35:13.65560794Z"
+generated: "2026-12-31T08:56:02.767519956Z"
