@@ -29,9 +29,9 @@ Helm charts for deploying the **Synapse** dataplane and its **Kubernetes operato
 
 | Chart | Version | App | Purpose |
 |---|---|---|---|
-| [`synapse-stack`](charts/synapse-stack) | 0.17.1 | 0.8.11 | **Umbrella** — two `synapse` workloads from one release, aliased `proxy` and `agent` (plus an opt-in `agentControlPlane`), plus the operator (`operator.enabled`, on by default) |
+| [`synapse-stack`](charts/synapse-stack) | 0.17.2 | 0.8.11 | **Umbrella** — two `synapse` workloads from one release, aliased `proxy` and `agent` (plus an opt-in `agentControlPlane`), plus the operator (`operator.enabled`, on by default) |
 | [`synapse`](charts/synapse) | 0.13.2 | 0.8.11 | Synapse reverse proxy / dataplane. Optional `dragonfly` (`dragonfly.enabled`) and `cert-manager` (`cert-manager.enabled`) subcharts; optional ClamAV scanning (`clamavIntegration.enabled`) |
-| [`synapse-operator`](charts/synapse-operator) | 3.1.1 | 0.4.1 | The Synapse Kubernetes operator (config-hash controller; optional ingress mode) |
+| [`synapse-operator`](charts/synapse-operator) | 3.1.2 | 0.4.2 | The Synapse Kubernetes operator (config-hash controller; optional ingress mode) |
 
 `synapse-stack` deploys the **dataplane twice** (three times with the opt-in control-plane agent) from the same
 subchart, each alias getting its own values tree and identity:
