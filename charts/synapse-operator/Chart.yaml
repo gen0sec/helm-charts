@@ -3,6 +3,13 @@ name: synapse-operator
 description: Helm chart for the Synapse Kubernetes operator
 # Release synapse-operator v1.0.0
 type: application
+# 3.1.3: appVersion 0.4.3. The SynapseAgent CRD gains spec.paused, which checks
+# a configuration before any agent pod starts. This chart installs no CRDs:
+# apply config/crd/bases from the operator v0.4.3 release BEFORE upgrading if
+# you run --agent-controller (extraArgs). Set spec.paused only once both are
+# updated: an older CRD or operator ignores it and the pods start. No template
+# change.
+#
 # 3.1.2: appVersion 0.4.2. The SynapseProxy CRD gains spec.volumes,
 # spec.volumeMounts, spec.telemetry.otlp and spec.captcha (OTLP headers and
 # captcha keys from Secrets). This chart installs no CRDs: apply
@@ -81,8 +88,8 @@ type: application
 #
 # Still from 1.5.1: --resolve-backend-endpoints defaults ON, which requires a
 # synapse build with the atomic reload-publication fix; see values.yaml.
-version: 3.1.2
-appVersion: "0.4.2"
+version: 3.1.3
+appVersion: "0.4.3"
 home: https://gen0sec.com
 icon: https://raw.githubusercontent.com/gen0sec/helm-charts/main/images/logo.png
 sources:
